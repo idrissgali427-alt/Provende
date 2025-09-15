@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Application de Gestion de Provende</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="container">
+        <aside class="sidebar">
+            <div class="logo">
+                <h1>GaliBusiness Provende</h1>
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="#dashboard">Tableau de Bord</a></li>
+                    <li><a href="#form-aliments">Gestion des Aliments</a></li>
+                    <li><a href="#form-formule">Formule Alimentaire (Manuelle)</a></li>
+                    <li><a href="#form-formule-auto">Formule Alimentaire (Auto)</a></li>
+                    <li><a href="#form-matiere-recue">Matière Reçue</a></li>
+                    <li><a href="#form-production">Production</a></li>
+                    <li><a href="#bilan">Bilan Matières Premières</a></li>
+                </ul>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <header class="main-header">
+                <div class="header-info">
+                    <div class="date-time-section">
+                        <span id="current-date"></span>
+                        <span id="current-time"></span>
+                    </div>
+                    <div class="responsible-section">
+                        <label for="responsible-name">Responsable :</label>
+                        <input type="text" id="responsible-name" placeholder="Votre Nom">
+                    </div>
+                </div>
+            </header>
+
+            <section id="dashboard" class="page-section active">
+                <h2>Tableau de Bord</h2>
+                <div class="dashboard-charts">
+                    <div class="chart-container">
+                        <canvas id="stockChart"></canvas>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="productionChart"></canvas>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="formulesChart"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <section id="form-aliments" class="page-section">
+                <h2>Gestion des Aliments</h2>
+                <form id="aliment-form" class="data-form">
+                    <div class="form-group">
+                        <label for="aliment-report-num">N° Rapport :</label>
+                        <input type="text" id="aliment-report-num" value="Auto-généré" disabled>
+                    </div>
+                    <div class="form-group">
+                        <label for="aliment-name">Nom de l'aliment :</label>
+                        <input type="text" id="aliment-name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="aliment-category">Catégorie :</label>
+                        <select id="aliment-category" required>
+                            <option value="">-- Sélectionnez une catégorie --</option>
+                            <option value="Céréales">Céréales</option>
+                            <option value="Matiere grasse">Matiere Grasse</option>
+                            <option value="Protéines">Protéines</option>
+                            <option value="Additifs">Additifs</option>
+                            <option value="Vitamine">Vitamine</option>
+                            <option value="Oligo-éléments">Oligo-éléments</option>
+                            <option value="Autres">Autres</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="aliment-percentage">Pourcentage d'utilisation (%) :</label>
+                        <input type="number" id="aliment-percentage" step="0.01" disabled>
+                    </div>
+                    <div class="form-buttons">
+                        <button type="submit">Enregistrer</button>
+                        <button type="button" id="aliment-reset-btn" class="reset-btn">Nouveau</button>
+                    </div>
+                </form>
+                <h3>Liste des Aliments</h3>
+                <div class="table-container">
+                    <table id="aliment-table">
+                        <thead>
+                            <tr>
+                                <th>N° Rapport</th>
+                                <th>Nom</th>
+                                <th>Catégorie</th>
+                                <th>Pourcentage</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="form-formule" class="page-section">
+                <h2>Formule Alimentaire (Manuelle)</h2>
+                <form id="formule-form" class="data-form">
+                    <div class="form-group">
+                        <label for="formule-report-num">N° Rapport :</label>
+                        <input type="text" id="formule-report-num" value="Auto-généré" disabled>
+                    </div>
+                    <div class="form-group">
+                        <label for="type-elevage">Type d'élevage :</label>
+                        <select id="type-elevage" required>
+                            <option value="">-- Sélectionnez un type --</option>
+                            <option value="Poulet de Chair">Poulet de Chair</option>
+                            <option value="Poule Pondeuse">Poule Pondeuse</option>
+                            <option value="Dinde">Dinde</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="formule-matiere-premiere">Matière Première :</label>
+                        <select id="formule-matiere-premiere" required>
+                            <option value="">-- Sélectionnez une matière première --</option>
+                            </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="quantite-aliment">Quantité (Kg) :</label>
+                        <input type="number" id="quantite-aliment" step="0.01" required>
+                    </div>
+                    <div class="form-buttons">
+                        <button type="submit">Enregistrer</button>
+                        <button type="button" id="formule-reset-btn" class="reset-btn">Nouveau</button>
+                        <button type="button" id="print-formule2-btn" class="print-btn">Imprimer cette formule</button>
+                    </div>
+                </form>
+                <h3>Formules Enregistrées</h3>
+                <div class="table-container">
+                    <table id="formule-table">
+                        <thead>
+                            <tr>
+                                <th>N° Rapport</th>
+                                <th>Type Elevage</th>
+                                <th>Matière Première</th>
+                                <th>Quantité</th>
+                                <th>Date</th>
+                                <th>Mois</th>
+                                <th>Responsable</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="form-formule-auto" class="page-section">
+                <h2>Formule Alimentaire (Automatique)</h2>
+                <form id="auto-formule-form" class="data-form">
+                    <div class="form-group">
+                        <label for="auto-type-elevage">Type d'élevage :</label>
+                        <select id="auto-type-elevage" required>
+                            <option value="">-- Sélectionnez un type --</option>
+                            <option value="Poulet de Chair">Poulet de Chair</option>
+                            <option value="Poule Pondeuse">Poule Pondeuse</option>
+                            <option value="Dinde">Dinde</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="auto-nombre-jours">Nombre de jours d'élevage :</label>
+                        <input type="number" id="auto-nombre-jours" min="1" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="auto-phase-croissance-display">Phase de croissance :</label>
+                        <input type="text" id="auto-phase-croissance-display" value="-- S'affiche automatiquement --" disabled>
+                        <input type="hidden" id="auto-phase-croissance-value"> </div>
+                    <div class="form-buttons">
+                        <button type="submit" id="generate-auto-formula-btn">Générer Formule</button>
+                        <button type="button" id="print-formule3-btn" class="print-btn">Imprimer cette formule</button>
+                    </div>
+                </form>
+                <h3>Formule Générée</h3>
+                <p id="formula-details">Sélectionnez les options ci-dessus et cliquez sur 'Générer' pour voir la formule.</p>
+                <div class="table-container">
+                    <table id="generated-formula-table">
+                        <thead>
+                            <tr>
+                                <th>Aliment</th>
+                                <th>Pourcentage</th>
+                                <th>Quantité (g pour 1kg)</th>
+                                <th>Quantité (kg pour 100kg)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="form-matiere-recue" class="page-section">
+                <h2>Matière Reçue à la Provende</h2>
+                <form id="matiere-recue-form" class="data-form">
+                    <div class="form-group">
+                        <label for="recue-report-num">N° Rapport :</label>
+                        <input type="text" id="recue-report-num" value="Auto-généré" disabled>
+                    </div>
+                    <div class="form-group">
+                        <label for="type-matiere-premiere-recue">Matière Première :</label>
+                        <select id="type-matiere-premiere-recue" required>
+                            <option value="">-- Sélectionnez une matière première --</option>
+                            </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="quantite-recue">Quantité Reçue (Kg) :</label>
+                        <input type="number" id="quantite-recue" step="0.01" required>
+                    </div>
+                    <div class="form-buttons">
+                        <button type="submit">Enregistrer</button>
+                        <button type="button" id="matiere-recue-reset-btn" class="reset-btn">Nouveau</button>
+                    </div>
+                </form>
+                <h3>Liste des Matières Reçues</h3>
+                <div class="table-container">
+                    <table id="matiere-recue-table">
+                        <thead>
+                            <tr>
+                                <th>N° Rapport</th>
+                                <th>Matière Première</th>
+                                <th>Quantité Reçue</th>
+                                <th>Date</th>
+                                <th>Responsable</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="form-production" class="page-section">
+                <h2>Production</h2>
+                <form id="production-form" class="data-form">
+                    <div class="form-group">
+                        <label for="production-report-num">N° Rapport :</label>
+                        <input type="text" id="production-report-num" value="Auto-généré" disabled>
+                    </div>
+                    <div class="form-group">
+                        <label for="production-type-elevage">Type d'élevage :</label>
+                        <select id="production-type-elevage" required>
+                            <option value="">-- Sélectionnez un type --</option>
+                            <option value="Poulet de Chair">Poulet de Chair</option>
+                            <option value="Poule Pondeuse">Poule Pondeuse</option>
+                            <option value="Dinde">Dinde</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="production-phase-croissance">Phase de croissance :</label>
+                        <select id="production-phase-croissance" required>
+                            <option value="">-- Sélectionnez une phase --</option>
+                            </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="quantite-sacs-produit">Quantité de sacs produits :</label>
+                        <input type="number" id="quantite-sacs-produit" min="1" required>
+                    </div>
+                    <div class="form-buttons">
+                        <button type="submit">Enregistrer</button>
+                        <button type="button" id="production-reset-btn" class="reset-btn">Nouveau</button>
+                    </div>
+                </form>
+                <h3>Liste des Productions</h3>
+                <div class="table-container">
+                    <table id="production-table">
+                        <thead>
+                            <tr>
+                                <th>N° Rapport</th>
+                                <th>Type Elevage</th>
+                                <th>Phase Croissance</th>
+                                <th>Quantité Sacs</th>
+                                <th>Date</th>
+                                <th>Mois</th>
+                                <th>Année</th>
+                                <th>Responsable</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="bilan" class="page-section bilan-section">
+                <h2>Bilan des Matières Premières</h2>
+                <div class="bilan-controls">
+                    <div class="form-group">
+                        <label for="bilan-time-filter">Filtrer par :</label>
+                        <select id="bilan-time-filter">
+                            <option value="global">Global</option>
+                            <option value="jour">Jour</option>
+                            <option value="mois">Mois</option>
+                            <option value="annee">Année</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="bilan-date-picker" style="display: none;">Date :</label>
+                        <input type="date" id="bilan-date-picker" style="display: none;">
+                    </div>
+                    <div class="form-group">
+                        <label for="bilan-month-picker" style="display: none;">Mois :</label>
+                        <select id="bilan-month-picker" style="display: none;">
+                            <option value="">Sélectionnez un mois</option>
+                            <option value="01">Janvier</option>
+                            <option value="02">Février</option>
+                            <option value="03">Mars</option>
+                            <option value="04">Avril</option>
+                            <option value="05">Mai</option>
+                            <option value="06">Juin</option>
+                            <option value="07">Juillet</option>
+                            <option value="08">Août</option>
+                            <option value="09">Septembre</option>
+                            <option value="10">Octobre</option>
+                            <option value="11">Novembre</option>
+                            <option value="12">Décembre</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="bilan-year-picker" style="display: none;">Année :</label>
+                        <select id="bilan-year-picker" style="display: none;">
+                            </select>
+                    </div>
+                    <div class="form-buttons">
+                         <button type="button" id="show-bilan-btn">Afficher Bilan</button>
+                         <button type="button" id="print-bilan-btn" class="print-btn">Imprimer Bilan</button>
+                    </div>
+                </div>
+                <h3 id="bilan-period-info">Bilan global (depuis le début)</h3>
+                <div class="table-container">
+                    <table id="bilan-table">
+                        <thead>
+                            <tr>
+                                <th>Matière Première</th>
+                                <th>Quantité Reçue</th>
+                                <th>Quantité Utilisée</th>
+                                <th>Solde</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
